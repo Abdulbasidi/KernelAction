@@ -1,0 +1,55 @@
+name: Build ruby 6.18 permissive
+
+on:
+  workflow_dispatch:
+    inputs:
+      root_impl:
+        description: Root implementation
+        required: true
+        type: choice
+        default: sukisu
+        options: [sukisu, none]
+  push:
+    branches: [codex/ruby-6.18-20270101]
+    paths:
+      - .github/workflows/ruby-6.18.yml
+      - ci/ruby/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ruby-6.18-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  kernel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      ROOT_IMPL: ${{ inputs.root_impl || 'sukisu' }}
+      KERNEL_COMMIT: d40c72d8a3110d39b1dd933bb1e05a08ae608a6b
+      SUKISU_COMMIT: 4d2be92086794b33afad813e7e032dab99a97623
+      CLANG_COMMIT: a1736e27e041f4da8543936cf4fafa14ff154945
+      LIBUFDT_COMMIT: 657f54c72d9e045f450c62007a05343a2447356e
+    steps:
+      - name: Checkout build scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bc bison flex libssl-dev libelf-dev libncurses-dev python3 device-tree-compiler zstd lz4 gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+      - name: Build kernel and matching device trees
+        shell: bash
+        run: bash ci/ruby/build.sh
+      - name: Upload images and build diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ruby-6.18-${{ env.ROOT_IMPL }}-${{ github.run_id }}
+          path: dist/
+          retention-days: 14
+          if-no-files-found: warn
+          compression-level: 1
