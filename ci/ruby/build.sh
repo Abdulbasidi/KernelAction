@@ -25,6 +25,7 @@ if [[ "$ROOT_IMPL" == sukisu ]]; then
   fetch_pinned https://github.com/SukiSU-Nova/SukiSU-Nova.git "$SUKISU_COMMIT" "$kernel_dir/KernelSU"
 fi
 python3 ci/ruby/prepare.py "$kernel_dir" "$ROOT_IMPL"
+cp ci/ruby/firmware/manifest.json dist/firmware-manifest.json
 export PATH="$task_workspace/clang/bin:$PATH"
 export KBUILD_BUILD_USER=ruby-builder
 export KBUILD_BUILD_HOST=github-actions

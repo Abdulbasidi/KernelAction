@@ -1,10 +1,28 @@
 from pathlib import Path
+import hashlib
+import json
+import shutil
 import sys
 
 root = Path(sys.argv[1])
 root_impl = sys.argv[2]
 if root_impl not in ('sukisu', 'none'):
     raise SystemExit('Unexpected root implementation')
+firmware = Path(__file__).resolve().parent / 'firmware'
+manifest = json.loads((firmware / 'manifest.json').read_text())
+for item in manifest['files']:
+    name = item['name']
+    assert Path(name).name == name
+    payload = firmware / name
+    assert payload.stat().st_size == item['size']
+    assert hashlib.sha256(payload.read_bytes()).hexdigest() == item['sha256']
+    shutil.copyfile(payload, root / 'firmware' / name)
+reference = manifest['reference']
+assert hashlib.sha256((root / 'firmware' / reference['name']).read_bytes()).hexdigest() == reference['sha256']
+config = (root / 'arch/arm64/configs/ruby_defconfig').read_text().splitlines()
+required_firmware = next(line.split('=', 1)[1].strip(chr(34)).split() for line in config if line.startswith('CONFIG_EXTRA_FIRMWARE='))
+assert all((root / 'firmware' / name).is_file() for name in required_firmware), 'Missing builtin firmware required by ruby_defconfig'
+print('Verified all ' + str(len(required_firmware)) + ' builtin firmware files before compilation')
 if root_impl == 'sukisu':
     (root / 'drivers/kernelsu').symlink_to('../KernelSU/kernel', target_is_directory=True)
     with (root / 'drivers/Makefile').open('a') as stream:

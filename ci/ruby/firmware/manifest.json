@@ -1,0 +1,43 @@
+{
+  "source": "User-provided SukiSU-Nova-ruby-6.18-AnyKernel3.zip: Image",
+  "image_sha256": "47dd9cc1511bfce139e9c4e17f122fa52eed4159cabfd78ef5418121c62375d9",
+  "verification": "Read builtin_fw table entries; independently matched existing valhall firmware byte for byte and all 15 names against embedded kernel config",
+  "reference": {
+    "name": "valhall-1691526.wa",
+    "size": 440,
+    "sha256": "1a52a7f3c7c8b15e13e226d0956091621a83baafd80a3f93debb8271110e5951",
+    "data_offset": 35301888
+  },
+  "files": [
+    {
+      "name": "goodix_cfg_group_m16_GVO.bin",
+      "size": 1421,
+      "sha256": "f13b78ca2d9c390c0711a085988ee5980567b4a667c99dca70dc87c2a2c829b0",
+      "data_offset": 35302336
+    },
+    {
+      "name": "goodix_cfg_group_m16_TM.bin",
+      "size": 1421,
+      "sha256": "d8efe3b35745aeac519ed7164214c586b89ed4d84d6e0172c9a75bab1998abbe",
+      "data_offset": 35303760
+    },
+    {
+      "name": "goodix_firmware_m16_GVO.bin",
+      "size": 223744,
+      "sha256": "593a68150064606563e19f8b6a99803351668e67a5e2a522021b42b9a6cecb29",
+      "data_offset": 35305184
+    },
+    {
+      "name": "goodix_firmware_m16_TM.bin",
+      "size": 223744,
+      "sha256": "dbd895d1481b80977bf3bc363984e13e5dc11a427f223c5a6dc145a162a46207",
+      "data_offset": 35528928
+    },
+    {
+      "name": "focaltech_ts_fw.bin",
+      "size": 127300,
+      "sha256": "acd5690cce7574c3efb2b00fe31cd66949de939d8f5d421a6075fd3057b75769",
+      "data_offset": 35752672
+    }
+  ]
+}
