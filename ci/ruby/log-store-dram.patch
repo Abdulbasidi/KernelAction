@@ -1,0 +1,18 @@
+diff --git a/drivers/misc/mediatek/log_store/log_store.c b/drivers/misc/mediatek/log_store/log_store.c
+index b42b35112..5c9b6310c 100644
+--- a/drivers/misc/mediatek/log_store/log_store.c
++++ b/drivers/misc/mediatek/log_store/log_store.c
+@@ -382,7 +382,12 @@ static void *remap_lowmem(phys_addr_t start, phys_addr_t size)
+ 	page_start = start - offset_in_page(start);
+ 	page_count = DIV_ROUND_UP(size + offset_in_page(start), PAGE_SIZE);
+ 
+-	prot = pgprot_noncached(PAGE_KERNEL);
++	/*
++	 * This is reserved DRAM, not device MMIO. seq_write() copies from
++	 * this mapping with memcpy(), which may use unaligned accesses.
++	 * Device-nGnRnE faults on those accesses; use Normal non-cacheable.
++	 */
++	prot = pgprot_writecombine(PAGE_KERNEL);
+ 
+ 	pages = kmalloc_array(page_count, sizeof(struct page *), GFP_KERNEL);
+ 	if (!pages)

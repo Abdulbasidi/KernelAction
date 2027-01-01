@@ -19,6 +19,8 @@ trap 'result=$?; test ! -f "$out_dir/.config" || cp "$out_dir/.config" "$task_wo
 fetch_pinned https://github.com/Sujalnangla/android_kernel_xiaomi_mt6877_6.18.git "$KERNEL_COMMIT" "$kernel_dir"
 fetch_pinned https://gitlab.com/DR-KernelArchive/clang/r563880.git "$CLANG_COMMIT" "$task_workspace/clang"
 fetch_pinned https://android.googlesource.com/platform/system/libufdt "$LIBUFDT_COMMIT" "$task_workspace/libufdt"
+git -C "$kernel_dir" apply --check "$task_workspace/ci/ruby/log-store-dram.patch"
+git -C "$kernel_dir" apply "$task_workspace/ci/ruby/log-store-dram.patch"
 if [[ "$ROOT_IMPL" == sukisu ]]; then
   fetch_pinned https://github.com/SukiSU-Nova/SukiSU-Nova.git "$SUKISU_COMMIT" "$kernel_dir/KernelSU"
 fi
