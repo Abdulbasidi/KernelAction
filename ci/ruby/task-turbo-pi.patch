@@ -1,0 +1,19 @@
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+--- a/kernel/sched/core.c
++++ b/kernel/sched/core.c
+@@ -8444,8 +8444,13 @@ void rt_mutex_setprio(struct task_struct *p, struct task_struct *pi_task)
+ 		if (nice >= MIN_NICE && nice <= MAX_NICE) {
+ 			scoped_guard (sched_change, p, DEQUEUE_SAVE | DEQUEUE_NOCLOCK) {
+ 				p->static_prio = NICE_TO_PRIO(nice);
+-				/* normal_prio() of a fair task is its static_prio. */
+-				p->prio = p->normal_prio = p->static_prio;
++				/*
++				 * Update the fair baseline without changing the effective
++				 * PI priority. A fair-policy task can still be in the RT
++				 * class; the normal path below must change p->prio and
++				 * p->sched_class together after removing it from that rq.
++				 */
++				p->normal_prio = p->static_prio;
+ 				set_load_weight(p, false);
+ 			}
+ 		}

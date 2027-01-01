@@ -21,6 +21,8 @@ fetch_pinned https://gitlab.com/DR-KernelArchive/clang/r563880.git "$CLANG_COMMI
 fetch_pinned https://android.googlesource.com/platform/system/libufdt "$LIBUFDT_COMMIT" "$task_workspace/libufdt"
 git -C "$kernel_dir" apply --check "$task_workspace/ci/ruby/log-store-dram.patch"
 git -C "$kernel_dir" apply "$task_workspace/ci/ruby/log-store-dram.patch"
+git -C "$kernel_dir" apply --check "$task_workspace/ci/ruby/task-turbo-pi.patch"
+git -C "$kernel_dir" apply "$task_workspace/ci/ruby/task-turbo-pi.patch"
 if [[ "$ROOT_IMPL" == sukisu ]]; then
   fetch_pinned https://github.com/SukiSU-Nova/SukiSU-Nova.git "$SUKISU_COMMIT" "$kernel_dir/KernelSU"
 fi
@@ -31,13 +33,14 @@ export KBUILD_BUILD_USER=ruby-builder
 export KBUILD_BUILD_HOST=github-actions
 export KBUILD_BUILD_TIMESTAMP="$(git -C "$kernel_dir" show -s --format=%cD HEAD)"
 clang --version
-args=(O="$out_dir" ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-)
+args=(O="$out_dir" ARCH=arm64 LLVM=1 LLVM_IAS=1 LOCALVERSION= CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-)
 make -C "$kernel_dir" "${args[@]}" ruby_defconfig
-"$kernel_dir/scripts/config" --file "$out_dir/.config" --disable LOCALVERSION_AUTO --set-str LOCALVERSION '-ruby-6.18-permissive' --disable DEBUG_INFO --disable DEBUG_INFO_DWARF5 --disable DEBUG_INFO_COMPRESSED_ZSTD --enable DEBUG_INFO_NONE --enable SECURITY_SELINUX --enable SECURITY_SELINUX_DEVELOP --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG --enable IKCONFIG --enable IKCONFIG_PROC --enable HEADERS_INSTALL
+"$kernel_dir/scripts/config" --file "$out_dir/.config" --disable LOCALVERSION_AUTO --set-str LOCALVERSION '' --disable DEBUG_INFO --disable DEBUG_INFO_DWARF5 --disable DEBUG_INFO_COMPRESSED_ZSTD --enable DEBUG_INFO_NONE --enable SECURITY_SELINUX --enable SECURITY_SELINUX_DEVELOP --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG --enable IKCONFIG --enable IKCONFIG_PROC --enable HEADERS_INSTALL
 if [[ "$ROOT_IMPL" == sukisu ]]; then
   "$kernel_dir/scripts/config" --file "$out_dir/.config" --enable KSU --enable KSU_MANUAL_SU --disable KSU_DEBUG --disable KPM
 fi
 make -C "$kernel_dir" "${args[@]}" olddefconfig
+test "$(make -s -C "$kernel_dir" "${args[@]}" kernelrelease | tail -n 1)" = 6.18.33
 grep -qx CONFIG_SECURITY_SELINUX_DEVELOP=y "$out_dir/.config"
 if [[ "$ROOT_IMPL" == sukisu ]]; then grep -qx CONFIG_KSU=y "$out_dir/.config"; fi
 make -C "$kernel_dir" "${args[@]}" headers_install
