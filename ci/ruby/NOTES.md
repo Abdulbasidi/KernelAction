@@ -14,8 +14,10 @@ scheduler class together, with the appropriate dequeue/enqueue flags.
 
 Keep the earlier reserved-DRAM mapping fix for `log_store`. Keep SukiSU,
 the paired source-built device trees, and SELinux permissive. Set the
-release string to the source version `6.18.33`, with no local suffix or
-SCM plus sign; check the generated release and the final Image banner.
+release string to `6.18.33-android16-gd40c72d8a311` at the user's request.
+The base version and commit hash identify the actual pinned source;
+`android16` is a requested display label. Suppress the SCM plus sign and
+check the generated release after compilation and the final Image banner.
 
 Compilation and artifact checks do not replace runtime testing on ruby.
 Phone logs and the user's HyperOS ramdisk are kept outside this repository.

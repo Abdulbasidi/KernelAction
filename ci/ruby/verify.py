@@ -21,9 +21,9 @@ assert table[offset:offset + size] == (root / 'ruby.dtbo').read_bytes()
 config = (root / 'kernel.config').read_text().splitlines()
 assert 'CONFIG_MACH_MT6877=y' in config
 assert 'CONFIG_SECURITY_SELINUX_DEVELOP=y' in config
-assert 'CONFIG_LOCALVERSION=""' in config
+assert 'CONFIG_LOCALVERSION="-android16-gd40c72d8a311"' in config
 assert '# CONFIG_LOCALVERSION_AUTO is not set' in config
 release = re.search(rb'Linux version ([^ ]+) ', image)
-assert release and release.group(1) == b'6.18.33', 'unexpected kernel release string'
+assert release and release.group(1) == b'6.18.33-android16-gd40c72d8a311', 'unexpected kernel release string'
 versions = ['Linux version ' + item.split(bytes(1))[0].decode(errors='replace') for item in image.split(b'Linux version ')[1:] if item[:1].isdigit()]
 print(json.dumps({'arm64_image': 'PASS', 'device_trees': 'PASS', 'dtbo_table': 'PASS', 'ruby_config': 'PASS', 'kernel_versions': versions}, indent=2))

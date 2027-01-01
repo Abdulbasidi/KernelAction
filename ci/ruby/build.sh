@@ -34,17 +34,21 @@ export KBUILD_BUILD_HOST=github-actions
 export KBUILD_BUILD_TIMESTAMP="$(git -C "$kernel_dir" show -s --format=%cD HEAD)"
 clang --version
 args=(O="$out_dir" ARCH=arm64 LLVM=1 LLVM_IAS=1 LOCALVERSION= CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-)
+local_version="-android16-g${KERNEL_COMMIT:0:12}"
+expected_release="6.18.33${local_version}"
 make -C "$kernel_dir" "${args[@]}" ruby_defconfig
-"$kernel_dir/scripts/config" --file "$out_dir/.config" --disable LOCALVERSION_AUTO --set-str LOCALVERSION '' --disable DEBUG_INFO --disable DEBUG_INFO_DWARF5 --disable DEBUG_INFO_COMPRESSED_ZSTD --enable DEBUG_INFO_NONE --enable SECURITY_SELINUX --enable SECURITY_SELINUX_DEVELOP --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG --enable IKCONFIG --enable IKCONFIG_PROC --enable HEADERS_INSTALL
+"$kernel_dir/scripts/config" --file "$out_dir/.config" --disable LOCALVERSION_AUTO --set-str LOCALVERSION "$local_version" --disable DEBUG_INFO --disable DEBUG_INFO_DWARF5 --disable DEBUG_INFO_COMPRESSED_ZSTD --enable DEBUG_INFO_NONE --enable SECURITY_SELINUX --enable SECURITY_SELINUX_DEVELOP --enable PSTORE --enable PSTORE_RAM --enable PSTORE_CONSOLE --enable PSTORE_PMSG --enable IKCONFIG --enable IKCONFIG_PROC --enable HEADERS_INSTALL
 if [[ "$ROOT_IMPL" == sukisu ]]; then
   "$kernel_dir/scripts/config" --file "$out_dir/.config" --enable KSU --enable KSU_MANUAL_SU --disable KSU_DEBUG --disable KPM
 fi
 make -C "$kernel_dir" "${args[@]}" olddefconfig
-test "$(make -s -C "$kernel_dir" "${args[@]}" kernelrelease | tail -n 1)" = 6.18.33
 grep -qx CONFIG_SECURITY_SELINUX_DEVELOP=y "$out_dir/.config"
 if [[ "$ROOT_IMPL" == sukisu ]]; then grep -qx CONFIG_KSU=y "$out_dir/.config"; fi
 make -C "$kernel_dir" "${args[@]}" headers_install
 make -C "$kernel_dir" "${args[@]}" -j"$(nproc)" Image.gz mediatek/mt6877.dtb mediatek/ruby.dtbo
+release="$(cat "$out_dir/include/config/kernel.release")"
+printf 'Built kernel release: %s\n' "$release"
+test "$release" = "$expected_release"
 cp "$out_dir/arch/arm64/boot/dts/mediatek/ruby.dtbo" dist/ruby.dtbo
 python3 "$task_workspace/libufdt/utils/src/mkdtboimg.py" create "$task_workspace/dist/dtbo.img" --page_size=2048 "$task_workspace/dist/ruby.dtbo"
 cp "$out_dir/arch/arm64/boot/Image.gz" dist/
